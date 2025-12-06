@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Test</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lexend Deca', 'Segoe UI', sans-serif;
+            background: #323437;
+            color: #d1d0c5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #e2b714;
+            margin-bottom: 5px;
+            font-weight: 500;
+            letter-spacing: -1px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 25px 0 40px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: #2c2e31;
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+
+        .control-label {
+            color: #646669;
+            font-size: 13px;
+            font-weight: 500;
+            margin-right: 5px;
+        }
+
+        .btn {
+            padding: 6px 14px;
+            border: none;
+            background: transparent;
+            color: #646669;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.15s ease;
+            font-weight: 500;
+            font-family: 'Lexend Deca', sans-serif;
+        }
+
+        .btn:hover {
+            background: #3a3d41;
+            color: #d1d0c5;
+        }
+
+        .btn.active {
+            background: transparent;
+            color: #e2b714;
+        }
+
+        #reset-btn {
+            background: #2c2e31;
+            color: #646669;
+            padding: 8px 16px;
+            font-size: 16px;
+        }
+
+        #reset-btn:hover {
+            background: #3a3d41;
+            color: #d1d0c5;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 0 0 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #646669;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            color: #e2b714;
+            font-weight: 500;
+        }
+
+        .typing-area {
+            background: transparent;
+            padding: 30px 50px;
+            border-radius: 10px;
+            margin: 20px 0;
+            min-height: 200px;
+            position: relative;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #text-display {
+            font-size: 26px;
+            line-height: 2.2;
+            letter-spacing: 0.5px;
+            user-select: none;
+            font-family: 'Lexend Deca', sans-serif;
+            font-weight: 400;
+            overflow: hidden;
+            max-height: 220px;
+        }
+
+        .char {
+            color: #646669;
+            transition: color 0.05s ease;
+        }
+
+        .char.correct {
+            color: #d1d0c5;
+        }
+
+        .char.incorrect {
+            color: #ca4754;
+        }
+
+        .char.current {
+            position: relative;
+        }
+
+        .char.current::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e2b714;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        #user-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.25s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .result-content {
+            background: #2c2e31;
+            padding: 50px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            animation: slideUp 0.25s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .result-content h2 {
+            color: #d1d0c5;
+            margin-bottom: 35px;
+            font-size: 1.8em;
+            font-weight: 500;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .result-stat {
+            padding: 20px;
+            background: #323437;
+            border-radius: 10px;
+        }
+
+        .result-stat-label {
+            font-size: 13px;
+            color: #646669;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .result-stat-value {
+            font-size: 32px;
+            color: #e2b714;
+            font-weight: 500;
+        }
+
+        .instruction {
+            text-align: center;
+            color: #646669;
+            margin: 0 0 30px;
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .focus-indicator {
+            text-align: center;
+            color: #646669;
+            margin: 20px 0;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .focus-indicator.show {
+            opacity: 1;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 30px 20px 20px;
+            text-align: center;
+            color: #646669;
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        .caret-line {
+            position: absolute;
+            width: 2px;
+            height: 1.5em;
+            background: #e2b714;
+            pointer-events: none;
+            z-index: 10;
+            animation: blink 1s infinite;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            #text-display {
+                font-size: 20px;
+                line-height: 2;
+            }
+
+            .typing-area {
+                padding: 20px 25px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+
+            .stats {
+                gap: 25px;
+            }
+
+            .result-content {
+                padding: 35px 25px;
+            }
+
+            .control-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        ::selection {
+            background: #e2b714;
+            color: #323437;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⌨️ Typing Test</h1>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <span class="control-label">Time:</span>
+                <button class="btn time-btn active" data-time="15">15s</button>
+                <button class="btn time-btn" data-time="30">30s</button>
+                <button class="btn time-btn" data-time="60">60s</button>
+                <button class="btn time-btn" data-time="120">120s</button>
+            </div>
+            <div class="control-group">
+                <span class="control-label">Words:</span>
+                <button class="btn word-btn" data-words="5">5</button>
+                <button class="btn word-btn active" data-words="10">10</button>
+                <button class="btn word-btn" data-words="25">25</button>
+                <button class="btn word-btn" data-words="50">50</button>
+                <button class="btn word-btn" data-words="100">100</button>
+            </div>
+            <button class="btn" id="reset-btn">↻ Reset</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">WPM</div>
+                <div class="stat-value" id="wpm-display">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Accuracy</div>
+                <div class="stat-value" id="accuracy-display">100%</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Time</div>
+                <div class="stat-value" id="time-display">15</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Characters</div>
+                <div class="stat-value" id="chars-display">0/0</div>
+            </div>
+        </div>
+
+        <div class="typing-area" id="typing-area">
+            <div class="focus-indicator" id="focus-indicator">Click here or press any key to focus</div>
+            <div id="text-display"></div>
+            <input type="text" id="user-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        </div>
+    </div>
+
+    <div class="result-modal" id="result-modal">
+        <div class="result-content">
+            <h2>🎉 Test Complete!</h2>
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="result-stat-label">WPM</div>
+                    <div class="result-stat-value" id="final-wpm">0</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-label">Accuracy</div>
+                    <div class="result-stat-value" id="final-accuracy">0%</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-label">Characters</div>
+                    <div class="result-stat-value" id="final-chars">0/0</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-label">Errors</div>
+                    <div class="result-stat-value" id="final-errors">0</div>
+                </div>
+            </div>
+            <button class="btn" id="try-again-btn" style="margin-top: 20px;">Try Again</button>
+        </div>
+    </div>
+
+    <footer>
+        Press Tab, Enter, or Esc to restart • Focus on accuracy and speed will follow
+    </footer>
+
+    <script>
+        // Word bank for typing test
+        const words = [
+            'the', 'be', 'to', 'of', 'and', 'a', 'in', 'that', 'have', 'I',
+            'it', 'for', 'not', 'on', 'with', 'he', 'as', 'you', 'do', 'at',
+            'this', 'but', 'his', 'by', 'from', 'they', 'we', 'say', 'her', 'she',
+            'or', 'an', 'will', 'my', 'one', 'all', 'would', 'there', 'their', 'what',
+            'so', 'up', 'out', 'if', 'about', 'who', 'get', 'which', 'go', 'me',
+            'when', 'make', 'can', 'like', 'time', 'no', 'just', 'him', 'know', 'take',
+            'people', 'into', 'year', 'your', 'good', 'some', 'could', 'them', 'see', 'other',
+            'than', 'then', 'now', 'look', 'only', 'come', 'its', 'over', 'think', 'also',
+            'back', 'after', 'use', 'two', 'how', 'our', 'work', 'first', 'well', 'way',
+            'even', 'new', 'want', 'because', 'any', 'these', 'give', 'day', 'most', 'us',
+            'is', 'was', 'are', 'been', 'has', 'had', 'were', 'said', 'did', 'having',
+            'may', 'should', 'called', 'find', 'long', 'down', 'side', 'been', 'now', 'find',
+            'head', 'stand', 'own', 'page', 'should', 'country', 'found', 'answer', 'school', 'grow',
+            'study', 'still', 'learn', 'plant', 'cover', 'food', 'sun', 'four', 'between', 'state',
+            'keep', 'eye', 'never', 'last', 'let', 'thought', 'city', 'tree', 'cross', 'farm',
+            'hard', 'start', 'might', 'story', 'saw', 'far', 'sea', 'draw', 'left', 'late',
+            'run', 'while', 'press', 'close', 'night', 'real', 'life', 'few', 'north', 'book',
+            'carry', 'took', 'science', 'eat', 'room', 'friend', 'began', 'idea', 'fish', 'mountain',
+            'stop', 'once', 'base', 'hear', 'horse', 'cut', 'sure', 'watch', 'color', 'face',
+            'wood', 'main', 'open', 'seem', 'together', 'next', 'white', 'children', 'begin', 'got',
+            'walk', 'example', 'ease', 'paper', 'group', 'always', 'music', 'those', 'both', 'mark',
+            'often', 'letter', 'until', 'mile', 'river', 'car', 'feet', 'care', 'second', 'enough',
+            'plain', 'girl', 'usual', 'young', 'ready', 'above', 'ever', 'red', 'list', 'though',
+            'feel', 'talk', 'bird', 'soon', 'body', 'dog', 'family', 'direct', 'pose', 'leave',
+            'song', 'measure', 'door', 'product', 'black', 'short', 'numeral', 'class', 'wind', 'question'
+        ];
+
+        // Game state
+        let currentText = '';
+        let currentIndex = 0;
+        let startTime = null;
+        let timerInterval = null;
+        let testDuration = 15;
+        let timeRemaining = 15;
+        let isTestActive = false;
+        let correctChars = 0;
+        let incorrectChars = 0;
+        let totalTypedChars = 0;
+        let wordCount = 10;
+
+        // DOM elements
+        const textDisplay = document.getElementById('text-display');
+        const userInput = document.getElementById('user-input');
+        const wpmDisplay = document.getElementById('wpm-display');
+        const accuracyDisplay = document.getElementById('accuracy-display');
+        const timeDisplay = document.getElementById('time-display');
+        const charsDisplay = document.getElementById('chars-display');
+        const resetBtn = document.getElementById('reset-btn');
+        const timeButtons = document.querySelectorAll('.time-btn');
+        const wordButtons = document.querySelectorAll('.word-btn');
+        const resultModal = document.getElementById('result-modal');
+        const tryAgainBtn = document.getElementById('try-again-btn');
+        const typingArea = document.getElementById('typing-area');
+        const focusIndicator = document.getElementById('focus-indicator');
+
+        // Generate random text
+        function generateText(wordCount = 100) {
+            const shuffled = [...words].sort(() => Math.random() - 0.5);
+            let text = '';
+            for (let i = 0; i < wordCount; i++) {
+                text += shuffled[i % shuffled.length] + ' ';
+            }
+            return text.trim();
+        }
+
+        // Display text with spans for each character
+        function displayText() {
+            currentText = generateText(wordCount);
+            textDisplay.innerHTML = currentText.split('').map((char, index) => {
+                return `<span class="char" data-index="${index}">${char}</span>`;
+            }).join('');
+        }
+
+        // Update character display
+        function updateDisplay() {
+            const chars = textDisplay.querySelectorAll('.char');
+            const inputValue = userInput.value;
+
+            chars.forEach((char, index) => {
+                char.classList.remove('correct', 'incorrect', 'current');
+                
+                if (index < inputValue.length) {
+                    if (inputValue[index] === currentText[index]) {
+                        char.classList.add('correct');
+                    } else {
+                        char.classList.add('incorrect');
+                    }
+                } else if (index === inputValue.length) {
+                    char.classList.add('current');
+                }
+            });
+
+            // Calculate stats
+            correctChars = 0;
+            incorrectChars = 0;
+            
+            for (let i = 0; i < inputValue.length; i++) {
+                if (inputValue[i] === currentText[i]) {
+                    correctChars++;
+                } else {
+                    incorrectChars++;
+                }
+            }
+
+            totalTypedChars = inputValue.length;
+            updateStats();
+        }
+
+        // Update statistics
+        function updateStats() {
+            // Calculate WPM
+            let wpm = 0;
+            if (startTime) {
+                const timeElapsed = (testDuration - timeRemaining) || 1;
+                const minutes = timeElapsed / 60;
+                wpm = Math.round((correctChars / 5) / minutes);
+            }
+
+            // Calculate accuracy
+            const accuracy = totalTypedChars > 0 
+                ? Math.round((correctChars / totalTypedChars) * 100) 
+                : 100;
+
+            wpmDisplay.textContent = wpm;
+            accuracyDisplay.textContent = accuracy + '%';
+            charsDisplay.textContent = `${correctChars}/${totalTypedChars}`;
+        }
+
+        // Start timer
+        function startTimer() {
+            if (timerInterval) return;
+            
+            startTime = Date.now();
+            timeRemaining = testDuration;
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                timeDisplay.textContent = timeRemaining;
+                updateStats();
+
+                if (timeRemaining <= 0) {
+                    endTest();
+                }
+            }, 1000);
+        }
+
+        // End test
+        function endTest() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            isTestActive = false;
+            userInput.disabled = true;
+
+            // Show results
+            const wpm = parseInt(wpmDisplay.textContent);
+            const accuracy = accuracyDisplay.textContent;
+            const chars = charsDisplay.textContent;
+            const errors = incorrectChars;
+
+            document.getElementById('final-wpm').textContent = wpm;
+            document.getElementById('final-accuracy').textContent = accuracy;
+            document.getElementById('final-chars').textContent = chars;
+            document.getElementById('final-errors').textContent = errors;
+
+            resultModal.style.display = 'flex';
+        }
+
+        // Reset test
+        function resetTest() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            startTime = null;
+            isTestActive = false;
+            currentIndex = 0;
+            correctChars = 0;
+            incorrectChars = 0;
+            totalTypedChars = 0;
+            timeRemaining = testDuration;
+
+            userInput.value = '';
+            userInput.disabled = false;
+            timeDisplay.textContent = testDuration;
+            wpmDisplay.textContent = '0';
+            accuracyDisplay.textContent = '100%';
+            charsDisplay.textContent = '0/0';
+
+            displayText();
+            resultModal.style.display = 'none';
+            userInput.focus();
+        }
+
+        // Event listeners
+        userInput.addEventListener('input', (e) => {
+            if (!isTestActive && e.target.value.length > 0) {
+                isTestActive = true;
+                startTimer();
+            }
+
+            updateDisplay();
+
+            // Check if test should end (reached end of text)
+            if (userInput.value.length >= currentText.length) {
+                endTest();
+            }
+        });
+
+        userInput.addEventListener('focus', () => {
+            focusIndicator.classList.remove('show');
+        });
+
+        userInput.addEventListener('blur', () => {
+            if (!isTestActive || resultModal.style.display !== 'flex') {
+                focusIndicator.classList.add('show');
+            }
+        });
+
+        // Click on typing area to focus input
+        typingArea.addEventListener('click', () => {
+            userInput.focus();
+        });
+
+        resetBtn.addEventListener('click', resetTest);
+        tryAgainBtn.addEventListener('click', resetTest);
+
+        // Time selection
+        timeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isTestActive) {
+                    if (!confirm('Are you sure you want to change the time? This will reset the current test.')) {
+                        return;
+                    }
+                }
+
+                timeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                testDuration = parseInt(btn.dataset.time);
+                resetTest();
+            });
+        });
+
+        // Word count selection
+        wordButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isTestActive) {
+                    if (!confirm('Are you sure you want to change the word count? This will reset the current test.')) {
+                        return;
+                    }
+                }
+
+                wordButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                wordCount = parseInt(btn.dataset.words);
+                resetTest();
+            });
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Escape, Tab, or Enter to reset
+            if (e.key === 'Escape' || e.key === 'Tab' || e.key === 'Enter') {
+                // Don't reset if actively typing in the input
+                if (e.key === 'Tab' || e.key === 'Enter') {
+                    // Only reset if not actively typing or if test is complete
+                    if (!isTestActive || resultModal.style.display === 'flex') {
+                        e.preventDefault();
+                        resetTest();
+                    } else if (e.key === 'Tab') {
+                        e.preventDefault();
+                        resetTest();
+                    }
+                } else {
+                    resetTest();
+                }
+            }
+        });
+
+        // Click outside modal to close
+        resultModal.addEventListener('click', (e) => {
+            if (e.target === resultModal) {
+                resetTest();
+            }
+        });
+
+        // Initialize
+        displayText();
+        userInput.focus();
+        
+        // Show focus indicator if not focused
+        setTimeout(() => {
+            if (document.activeElement !== userInput) {
+                focusIndicator.classList.add('show');
+            }
+        }, 500);
+    </script>
+</body>
+</html>
